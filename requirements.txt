@@ -1,0 +1,19 @@
+# Base (embeddings + FAISS + rapports) - fonctionne sur CPU
+sentence-transformers>=2.7
+faiss-cpu>=1.8
+numpy>=1.26
+matplotlib>=3.8
+
+# Backend juge : choisir UNE des trois options ci-dessous
+# Option A - API Mistral AI (UE, sans GPU) :
+mistralai>=1.0
+
+# Option B - Hugging Face Inference Providers (sans GPU) :
+# huggingface_hub>=0.23
+
+# Option B2 - LM Studio local (GPU >= 8 Go conseille) :
+requests>=2.31
+
+# Option C - Qwen3-8B en local via transformers (GPU CUDA requis) :
+# torch>=2.2
+# transformers>=4.44

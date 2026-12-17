@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESE Curriculum Mapping - Dashboard</title>
+<style>
+  :root{--full:#16a34a;--partial:#d97706;--none:#94a3b8;--err:#dc2626;--ink:#0f172a;--mut:#64748b;--bg:#f1f5f9;--card:#ffffff;--line:#e2e8f0;}
+  *{box-sizing:border-box}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+  header{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;padding:22px 28px}
+  header h1{margin:0 0 4px;font-size:20px;font-weight:600}
+  header p{margin:0;opacity:.75;font-size:13px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+  .progress{background:#33415588;border-radius:6px;height:8px;margin-top:12px;overflow:hidden}
+  .progress>div{height:100%;background:#38bdf8;border-radius:6px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 8px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .n{font-size:24px;font-weight:700}
+  .kpi .l{color:var(--mut);font-size:12px}
+  h2{font-size:16px;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+  h2 .tag{font-size:11px;color:var(--mut);font-weight:400}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:12px;color:var(--mut)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .domgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin-bottom:16px}
+  .domtitle{font-size:12.5px;font-weight:600;margin:8px 0 6px}
+  .cell{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#fff;font-weight:600;cursor:pointer;border:none;transition:transform .08s}
+  .cell:hover{transform:scale(1.12);outline:2px solid #0f172a}
+  .cell.full{background:var(--full)} .cell.partial{background:var(--partial)}
+  .cell.nonec{background:var(--none)} .cell.untested{background:#e2e8f0;color:#94a3b8}
+  .cell.err{background:var(--err)}
+  .cell.sel{outline:2.5px solid #0ea5e9}
+  .tooltip{position:fixed;background:#0f172a;color:#fff;padding:8px 10px;border-radius:8px;font-size:12px;max-width:340px;z-index:50;pointer-events:none;opacity:0;transition:opacity .1s;line-height:1.45}
+  .bar{height:22px;border-radius:5px;background:#e2e8f0;overflow:hidden;display:flex;margin:6px 0 2px}
+  .bar>div{height:100%}
+  .blabel{font-size:11px;color:var(--mut)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 13px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .filters input{border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:12.5px;flex:1;min-width:170px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{ text-align:left;color:var(--mut);font-weight:600;padding:7px 8px;border-bottom:2px solid var(--line);font-size:11.5px}
+  td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#f8fafc}
+  .badge{display:inline-block;padding:2px 9px;border-radius:12px;color:#fff;font-size:11px;font-weight:600}
+  .b-full{background:var(--full)} .b-partial{background:var(--partial)} .b-nonec{background:var(--none)} .b-err{background:var(--err)}
+  .pill{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:1px 7px;font-size:10.5px;margin:1px 2px 1px 0}
+  .lvl{font-size:11px;color:var(--mut)}
+  .just{color:#475569;max-width:420px}
+  .chap{font-weight:600;max-width:190px}
+  .cid{color:var(--mut);font-size:11px}
+  .confc{font-size:11px}
+  footer{color:var(--mut);font-size:11.5px;margin-top:26px;text-align:center}
+  svg .shape{fill:#fff;stroke:#0f172a;stroke-width:1.6}
+  svg .io{fill:#fef3c7;stroke:#b45309}
+  svg .proc{fill:#e0f2fe;stroke:#0369a1}
+  svg .dec{fill:#fce7f3;stroke:#9d174d}
+  svg .term{fill:#dcfce7;stroke:#15803d}
+  svg .lbl{font-size:11.5px;fill:#0f172a}
+  svg .sub{font-size:9.5px;fill:#64748b}
+  svg .flow{stroke:#0f172a;stroke-width:1.5;fill:none;marker-end:url(#arr)}
+  svg .flbl{font-size:10px;fill:#b91c1c;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Curriculum mapping: French Internat Referral Curriculum (CNEOC) → ESE Undergraduate Curriculum Guidelines</h1>
+  <p id="hdr-sub"></p>
+  <div class="progress"><div id="pbar"></div></div>
+</header>
+<div class="wrap">
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Methodological pipeline</h2>
+  <div class="card" id="pipeline">
+  <svg viewBox="0 0 1120 330" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f172a"/></marker></defs>
+    <!-- Input: parallelogram = data -->
+    <polygon class="shape io" points="20,60 190,60 220,120 50,120"/>
+    <text class="lbl" x="120" y="85" text-anchor="middle">Internat Referral Curriculum</text>
+    <text class="sub" x="120" y="100" text-anchor="middle">29 chapters · CNEOC corpus</text>
+    <!-- Input 2 -->
+    <polygon class="shape io" points="20,170 190,170 220,230 50,230"/>
+    <text class="lbl" x="120" y="195" text-anchor="middle">ESE Guidelines</text>
+    <text class="sub" x="120" y="210" text-anchor="middle">150 competencies · D1 / D2a / D2b</text>
+    <!-- Process 1 -->
+    <rect class="shape proc" x="270" y="30" width="160" height="55" rx="4"/>
+    <text class="lbl" x="350" y="52" text-anchor="middle">Segmentation</text>
+    <text class="sub" x="350" y="68" text-anchor="middle">2000-char chunks + overlap</text>
+    <!-- Process 2 -->
+    <rect class="shape proc" x="270" y="90" width="160" height="55" rx="4"/>
+    <text class="lbl" x="350" y="112" text-anchor="middle">Embeddings</text>
+    <text class="sub" x="350" y="128" text-anchor="middle">all-MiniLM-L6-v2</text>
+    <!-- Process 3 -->
+    <rect class="shape proc" x="270" y="200" width="160" height="55" rx="4"/>
+    <text class="lbl" x="350" y="222" text-anchor="middle">FAISS index</text>
+    <text class="sub" x="350" y="238" text-anchor="middle">cosine similarity</text>
+    <!-- Process 4 -->
+    <rect class="shape proc" x="480" y="90" width="170" height="90" rx="4"/>
+    <text class="lbl" x="565" y="120" text-anchor="middle">Top-5 retrieval</text>
+    <text class="sub" x="565" y="138" text-anchor="middle">for each chunk:</text>
+    <text class="sub" x="565" y="152" text-anchor="middle">5 candidate competencies</text>
+    <!-- Process 5 -->
+    <rect class="shape proc" x="700" y="90" width="180" height="90" rx="4"/>
+    <text class="lbl" x="790" y="116" text-anchor="middle">LLM judge</text>
+    <text class="sub" x="790" y="132" text-anchor="middle">Qwen3.5-4B · LM Studio</text>
+    <text class="sub" x="790" y="146" text-anchor="middle">expert prompt + strict criteria</text>
+    <!-- Decision: diamond -->
+    <polygon class="shape dec" points="945,60 1015,105 945,150 875,105"/>
+    <text class="lbl" x="945" y="102" text-anchor="middle">Substantive</text>
+    <text class="lbl" x="945" y="116" text-anchor="middle">link?</text>
+    <!-- Outputs: parallelograms -->
+    <polygon class="shape term" points="590,230 740,230 770,285 620,285"/>
+    <text class="lbl" x="680" y="253" text-anchor="middle">JSON verdict</text>
+    <text class="sub" x="680" y="268" text-anchor="middle">full / partial / none · level · confidence · justification</text>
+    <polygon class="shape io" points="820,230 1000,230 1030,285 850,285"/>
+    <text class="lbl" x="925" y="253" text-anchor="middle">Deliverables</text>
+    <text class="sub" x="925" y="268" text-anchor="middle">coverage matrix · heatmap · missing domains</text>
+    <!-- Arrows -->
+    <path class="flow" d="M220,90 L235,90 L235,57 L270,57"/>
+    <path class="flow" d="M220,200 L235,200 L235,227 L270,227"/>
+    <path class="flow" d="M350,85 L350,90"/>
+    <path class="flow" d="M430,117 L480,117"/>
+    <path class="flow" d="M350,145 L350,200"/>
+    <path class="flow" d="M430,227 L455,227 L455,150 L480,135"/>
+    <path class="flow" d="M650,117 L700,135"/>
+    <path class="flow" d="M880,117 L875,108"/>
+    <path class="flow" d="M945,150 L945,180 L680,180 L680,230"/>
+    <text class="flbl" x="958" y="170">yes</text>
+    <path class="flow" d="M1015,105 L1042,105 L1042,205 L1030,205 L1030,257"/>
+    <text class="flbl" x="1020" y="98">no → none</text>
+    <path class="flow" d="M770,257 L820,257"/>
+    <!-- Legend -->
+    <g transform="translate(20,300)">
+      <polygon class="shape io" points="0,2 26,2 34,16 8,16"/><text class="sub" x="42" y="13">data</text>
+      <rect class="shape proc" x="100" y="2" width="30" height="14" rx="3"/><text class="sub" x="140" y="13">process</text>
+      <polygon class="shape dec" points="230,0 252,9 230,18 208,9"/><text class="sub" x="262" y="13">decision</text>
+      <polygon class="shape term" points="340,2 366,2 374,16 348,16"/><text class="sub" x="382" y="13">result</text>
+    </g>
+  </svg>
+  </div>
+
+  <h2>ESE competencies covered by the corpus <span class="tag">150 competencies · one cell = one competency · click to filter the detail table</span></h2>
+  <div class="card">
+    <div class="legend">
+      <span><span class="dot" style="background:var(--full)"></span>full coverage</span>
+      <span><span class="dot" style="background:var(--partial)"></span>partial coverage</span>
+      <span><span class="dot" style="background:var(--none)"></span>judged as unrelated (none)</span>
+      <span><span class="dot" style="background:#e2e8f0"></span>not yet judged</span>
+    </div>
+    <div id="gl"></div>
+  </div>
+
+  <h2>Chunk-by-chunk detail <span class="tag" id="cnt"></span></h2>
+  <div class="card">
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">All</button>
+      <button data-f="full">Full</button>
+      <button data-f="partial">Partial</button>
+      <button data-f="none">None</button>
+      <button data-f="invalide">Invalid (redo)</button>
+      <input id="q" type="text" placeholder="Search (chapter, competency, justification)..."/>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Chapter</th><th>Chunk</th><th>Verdict</th><th>Level</th><th>Competencies</th><th>Conf.</th><th>Judge justification</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+<div class="tooltip" id="tip"></div>
+<script>
+const DATA = __DATA_JSON__;
+
+// ---- normalisation
+const LV = {be_competent_at:"be competent at", have_knowledge_of:"have knowledge of", be_familiar_with:"be familiar with"};
+let gCount = {}; // guideline -> {full, partial, none}
+DATA.guidelines.forEach(g=>gCount[g.i]={full:0,partial:0,none:0});
+DATA.chunks.forEach(ch=>{
+  if(ch.c==="full"||ch.c==="partial"||ch.c==="none"){
+    const seen=new Set();
+    (ch.g||[]).forEach(id=>{ if(gCount[id]&&!seen.has(id)){gCount[id][ch.c]=(gCount[id][ch.c]||0)+1;seen.add(id);} });
+  }
+});
+
+// ---- header + KPIs
+const valid=DATA.chunks.filter(c=>c.c==="full"||c.c==="partial"||c.c==="none");
+const nF=DATA.chunks.filter(c=>c.c==="full").length, nP=DATA.chunks.filter(c=>c.c==="partial").length,
+      nN=DATA.chunks.filter(c=>c.c==="none").length, nE=DATA.chunks.filter(c=>c.c==="invalide").length;
+document.getElementById("hdr-sub").textContent =
+  "Judge: Qwen3.5-4B (LM Studio) · FAISS + all-MiniLM-L6-v2 · generated on "+DATA.generated+" · "+DATA.judged+" / "+DATA.total+" chunks judged";
+document.getElementById("pbar").style.width=(100*DATA.judged/DATA.total)+"%";
+const gFull=Object.keys(gCount).filter(k=>gCount[k].full>0).length,
+      gPart=Object.keys(gCount).filter(k=>gCount[k].full===0&&gCount[k].partial>0).length;
+document.getElementById("kpis").innerHTML=[
+  ["var(--full)",nF,"chunks with full coverage"],
+  ["var(--partial)",nP,"chunks with partial coverage"],
+  ["var(--none)",nN,"chunks unrelated to endodontics (none)"],
+  ["var(--err)",nE,"verdicts to redo"],
+  ["#0ea5e9",gFull+" / "+DATA.guidelines.length,"ESE competencies covered (full)"],
+  ["#8b5cf6",gPart,"competencies with partial coverage only"],
+].map(k=>`<div class="kpi"><div class="n" style="color:${k[0]}">${k[1]}</div><div class="l">${k[2]}</div></div>`).join("");
+
+// ---- competency grid
+const tip=document.getElementById("tip");
+function showTip(html,ev){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(ev.clientX+14,window.innerWidth-360)+"px";tip.style.top=(ev.clientY+14)+"px";}
+function hideTip(){tip.style.opacity=0;}
+let selG=null;
+function renderGrid(){
+  const byDom={}; DATA.guidelines.forEach(g=>{(byDom[g.d]=byDom[g.d]||[]).push(g)});
+  let h="";
+  DATA.domains.forEach(d=>{
+    h+=`<div class="domtitle">${d.id} — ${d.name}</div><div class="domgrid">`;
+    (byDom[d.id]||[]).forEach(g=>{
+      const c=gCount[g.i]||{}, cls=c.full>0?"full":(c.partial>0?"partial":((c.none>0)?"nonec":"untested"));
+      h+=`<button class="cell ${cls}" data-g="${g.i}" title="">${g.i.split("-")[1]}</button>`;
+    });
+    h+="</div>";
+  });
+  document.getElementById("gl").innerHTML=h;
+  document.querySelectorAll(".cell").forEach(el=>{
+    const g=DATA.guidelines.find(x=>x.i===el.dataset.g), c=gCount[g.i]||{};
+    el.addEventListener("mousemove",ev=>showTip(`<b>${g.i}</b> (${g.d})<br>${g.t}<br><br>`+
+      (c.full||c.partial||c.none?`full: ${c.full||0} · partial: ${c.partial||0} · none: ${c.none||0}`:"not yet judged against the corpus"),ev));
+    el.addEventListener("mouseleave",hideTip);
+    el.addEventListener("click",()=>{ selG=(selG===g.i)?null:g.i;
+      document.querySelectorAll(".cell").forEach(x=>x.classList.remove("sel"));
+      if(selG)el.classList.add("sel"); renderRows(); });
+  });
+}
+
+// ---- chunk table
+let fSel="all";
+document.getElementById("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  fSel=b.dataset.f;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));
+  renderRows();
+});
+let q="";
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.toLowerCase();renderRows();});
+function rowHtml(ch,idx){
+  const bcls={full:"b-full",partial:"b-partial",none:"b-nonec",invalide:"b-err"}[ch.c];
+  const blab={full:"full",partial:"partial",none:"none",invalide:"invalid"}[ch.c];
+  const pills=(ch.g||[]).map(x=>`<span class="pill">${x}</span>`).join("")||"–";
+  return `<tr><td class="chap">${ch.chap}</td><td class="cid">#${ch.cid.split("|").pop()}</td>
+    <td><span class="badge ${bcls}">${blab}</span></td>
+    <td class="lvl">${ch.l?LV[ch.l]||ch.l:"–"}</td><td>${pills}</td>
+    <td class="confc">${ch.conf||""}</td><td class="just">${ch.j||""}</td></tr>`;
+}
+function renderRows(){
+  let rows=DATA.chunks;
+  if(fSel!=="all")rows=rows.filter(c=>c.c===fSel);
+  if(selG)rows=rows.filter(c=>(c.g||[]).includes(selG));
+  if(q)rows=rows.filter(c=>(c.chap+" "+(c.g||[]).join(" ")+" "+c.j).toLowerCase().includes(q));
+  document.getElementById("tb").innerHTML=rows.map(rowHtml).join("");
+  document.getElementById("cnt").textContent=rows.length+" chunks shown";
+}
+renderGrid(); renderRows();
+document.getElementById("foot").textContent="Snapshot of verdicts currently being produced — invalid verdicts will be replayed automatically on the next --resume run. Regenerate this page: python visualize_dashboard.py";
+</script>
+</body>
+</html>
