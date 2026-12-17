@@ -4,14 +4,18 @@ Curriculum mapping of a national endodontic reference textbook (CNEOC, France) a
 
 Supported by the **ESE Annual Education Grant 2024** (European Society of Endodontology), project *"Empowering Educators with AI: Utilizing Small Language Models for Classifying Educational Content and Understanding Curricula in Restorative Dentistry and Endodontics"* — R. Richert, Lyon Dental Faculty / LaMCoS, INSA Lyon.
 
+## Interactive dashboard
+
+The mapping results are available as an interactive dashboard (coverage grid per competency, per-chapter table, search): open [index.html](index.html) directly, or browse it online once GitHub Pages is enabled for this repository.
+
 ## What this repository contains
 
 | File | Description |
 |---|---|
-| `dashboard.html` | Interactive dashboard of the mapping results (coverage grid per competency, per-chapter table, search) — open it directly in a browser, or see it online (GitHub Pages, link below) |
+| `index.html` | Interactive dashboard of the mapping results (self-contained, open in any browser) |
 | `ese_curriculum_mapping.py` | Full pipeline: corpus chunking, sentence embeddings, FAISS retrieval (top-5), LLM judge with structured verdicts (full / partial / none, targeted level, confidence, justification), resumable processing |
 | `ese_guidelines.json` | The 150 ESE undergraduate competencies structured into 3 domains (D1, D2a, D2b) |
-| `visualize_dashboard.py` + `dashboard_template.html` | Dashboard generation from the mapping results |
+| `visualize_dashboard.py` + `dashboard_template.html` | Dashboard generation from the mapping results (the template is a build input, not the dashboard itself) |
 | `fix_incomplete_verdicts.py` | Maintenance utility: detects entries without a valid verdict and re-queues them |
 | `requirements.txt` | Dependencies |
 
